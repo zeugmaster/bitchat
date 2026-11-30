@@ -73,6 +73,11 @@ protocol MeshCourierTransporting: AnyObject {
     func sendCourierMessage(_ content: String, messageID: String, recipientNoiseKey: Data, via couriers: [PeerID]) -> Bool
 }
 
+/// Cashu ecash: attested payments travel 1:1 over Noise sessions.
+protocol MeshCashuPaying: AnyObject {
+    func sendCashuPayment(_ payload: Data, to peerID: PeerID)
+}
+
 /// Private groups: creator-signed state travels 1:1 over Noise sessions;
 /// group messages flood like public broadcasts.
 protocol MeshGroupMessaging: AnyObject {

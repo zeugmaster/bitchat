@@ -1527,6 +1527,7 @@ final class ChatViewModel: ObservableObject, BitchatDelegate, SynchronousMessage
     @MainActor
     func handleDidBecomeActive() {
         lifecycleCoordinator.handleDidBecomeActive()
+        cashuSettle()
     }
 
     @MainActor
@@ -1639,6 +1640,8 @@ final class ChatViewModel: ObservableObject, BitchatDelegate, SynchronousMessage
         CourierStore.shared.wipe()
         BridgeCourierService.shared.wipe()
         messageRouter.wipeOutbox()
+        // Wallet history and seed go; the bare ecash stays (no seed restore).
+        Task { await CashuWallet.shared.panicWipe() }
         GossipMessageArchive.wipeDefault()
         StoreAndForwardMetrics.shared.reset()
 

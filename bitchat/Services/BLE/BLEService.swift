@@ -2815,6 +2815,12 @@ final class BLEService: NSObject {
     
     // MARK: Private Groups
 
+    /// Sends a device-attested Cashu payment 1:1 over the Noise session,
+    /// queueing behind a handshake when none is established yet.
+    func sendCashuPayment(_ payload: Data, to peerID: PeerID) {
+        sendNoisePayload(NoisePayload(type: .cashuPayment, data: payload).encode(), to: peerID.toShort())
+    }
+
     /// Sends creator-signed group state (invite) 1:1 over the Noise session,
     /// queueing behind a handshake when none is established yet.
     func sendGroupInvite(_ statePayload: Data, to peerID: PeerID) {

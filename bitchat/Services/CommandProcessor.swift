@@ -86,6 +86,15 @@ protocol CommandContextProvider: AnyObject {
     func groupRemove(nickname: String) -> CommandResult
     func groupLeave() -> CommandResult
     func groupList() -> CommandResult
+
+    // MARK: - Cashu wallet
+    func cashuPay(amount: UInt64, to peerID: PeerID)
+    func cashuWallet(fund amount: UInt64?)
+}
+
+extension CommandContextProvider {
+    func cashuPay(amount: UInt64, to peerID: PeerID) {}
+    func cashuWallet(fund amount: UInt64?) {}
 }
 
 /// Processes chat commands in a focused, efficient way
@@ -152,6 +161,8 @@ final class CommandProcessor {
             return handleTrace(args)
         case "/pay":
             return handlePay(args)
+        case "/wallet":
+            return handleWallet(args)
         case "/drop":
             return handleDrop(args)
         case "/help":
@@ -511,12 +522,33 @@ final class CommandProcessor {
     /// instruments (whoever redeems first gets the funds), so posting one to
     /// a public channel requires an explicit `/pay <token> public` confirm.
     /// The app never contacts a mint; it only relays the string.
+    /// `/wallet` — balance, settle and top-up status; `/wallet fund <sats>` — Lightning invoice.
+    private func handleWallet(_ args: String) -> CommandResult {
+        let parts = args.trimmed.split(separator: " ").map(String.init)
+        if parts.isEmpty {
+            contextProvider?.cashuWallet(fund: nil)
+        } else if parts.count == 2, parts[0].lowercased() == "fund", let amount = UInt64(parts[1]), amount > 0 {
+            contextProvider?.cashuWallet(fund: amount)
+        } else {
+            return .error(message: "usage: /wallet — balance · /wallet fund <sats> — top up over lightning")
+        }
+        return .handled
+    }
+
     private func handlePay(_ args: String) -> CommandResult {
         var parts = args.trimmed.split(separator: " ").map(String.init)
         guard !parts.isEmpty else {
             return .success(message: String(localized: "command.pay.usage", defaultValue: "usage: /pay <token> — paste a cashu token: /pay cashuA…", comment: "Usage hint for /pay"))
         }
 
+        // `/pay <sats>` pays from the built-in wallet with device-attested ecash.
+        if parts.count == 1, let amount = UInt64(parts[0]) {
+            guard let peerID = contextProvider?.selectedPrivateChatPeer else {
+                return .error(message: "open a private chat to pay someone: /pay <sats>")
+            }
+            contextProvider?.cashuPay(amount: amount, to: peerID)
+            return .handled
+        }
         let confirmedPublic = parts.count > 1 && parts.last?.lowercased() == "public"
         if confirmedPublic { parts.removeLast() }
 

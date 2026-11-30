@@ -19,13 +19,15 @@ let package = Package(
         .package(path: "localPackages/Arti"),
         .package(path: "localPackages/BitFoundation"),
         .package(path: "localPackages/BitLogger"),
-        .package(url: "https://github.com/21-DOT-DEV/swift-secp256k1", exact: "0.24.0")
+        .package(url: "https://github.com/21-DOT-DEV/swift-secp256k1", exact: "0.24.0"),
+        .package(url: "https://github.com/cashubtc/cdk-swift", exact: "0.18.3")
     ],
     targets: [
         .executableTarget(
             name: "bitchat",
             dependencies: [
                 .product(name: "P256K", package: "swift-secp256k1"),
+                .product(name: "Cdk", package: "cdk-swift"),
                 .product(name: "BitFoundation", package: "BitFoundation"),
                 .product(name: "BitLogger", package: "BitLogger"),
                 .product(name: "Tor", package: "Arti")
@@ -70,7 +72,8 @@ let package = Package(
                 // Frozen envelopes produced by the released iOS (733098bb)
                 // and Android (b7f0b33d) private-DM implementations; prove
                 // receive compatibility independently of the local generator.
-                .process("Nostr/Fixtures")
+                .process("Nostr/Fixtures"),
+                .process("CashuFixtures")
             ]
         )
     ]

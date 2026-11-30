@@ -309,6 +309,7 @@ extension BLEService: MeshFileTransferring {}
 extension BLEService: MeshVoiceStreaming {}
 extension BLEService: MeshCourierTransporting {}
 extension BLEService: MeshGroupMessaging {}
+extension BLEService: MeshCashuPaying {}
 extension BLEService: MeshBoardBroadcasting {}
 extension BLEService: MeshDiagnosing {}
 extension BLEService: MeshVerifying {}

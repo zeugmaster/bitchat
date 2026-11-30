@@ -97,6 +97,9 @@ enum NoisePayloadType: UInt8 {
     case verifyResponse  = 0x11     // Verification response
     // Transitive verification (web of trust)
     case vouch = 0x12               // Batch of vouch attestations
+    // V2 Cashu request, challenge or attested payment (JSON); the
+    // receiver acknowledges with `.delivered` carrying the payment ID.
+    case cashuPayment = 0x30
 
     /// #1434 briefly used 0x09 before release. Accept it while prerelease
     /// builds age out, but never emit it. Decoders canonicalize both values to
@@ -125,6 +128,7 @@ enum NoisePayloadType: UInt8 {
         case .verifyChallenge: return "verifyChallenge"
         case .verifyResponse: return "verifyResponse"
         case .vouch: return "vouch"
+        case .cashuPayment: return "cashuPayment"
         }
     }
 }

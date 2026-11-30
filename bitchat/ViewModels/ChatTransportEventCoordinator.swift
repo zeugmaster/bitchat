@@ -84,6 +84,15 @@ protocol ChatTransportEventContext: AnyObject {
     func handleGroupInvitePayload(from peerID: PeerID, payload: Data)
     func handleGroupKeyUpdatePayload(from peerID: PeerID, payload: Data)
     func handleVouchPayload(from peerID: PeerID, payload: Data)
+
+    // MARK: Cashu ecash payments
+    func handleCashuPaymentPayload(from peerID: PeerID, payload: Data)
+    func cashuPaymentDelivered(_ paymentID: String)
+}
+
+extension ChatTransportEventContext {
+    func handleCashuPaymentPayload(from peerID: PeerID, payload: Data) {}
+    func cashuPaymentDelivered(_ paymentID: String) {}
 }
 
 extension ChatViewModel: ChatTransportEventContext {
@@ -457,6 +466,7 @@ private extension ChatTransportEventCoordinator {
 
         case .delivered:
             guard let messageID = String(data: payload, encoding: .utf8) else { return }
+            context.cashuPaymentDelivered(messageID)
 
             let name = deliveryStatusName(for: peerID, in: context)
             let didUpdate = context.applyAcknowledgedMessageDeliveryStatus(
@@ -504,6 +514,9 @@ private extension ChatTransportEventCoordinator {
 
         case .voiceFrame:
             context.handleVoiceFramePayload(from: peerID, payload: payload, timestamp: timestamp)
+
+        case .cashuPayment:
+            context.handleCashuPaymentPayload(from: peerID, payload: payload)
 
         case .privateFile, .authenticatedPeerState:
             // BLEService validates and persists decrypted private files before

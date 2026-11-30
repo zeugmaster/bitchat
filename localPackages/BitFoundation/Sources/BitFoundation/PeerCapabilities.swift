@@ -40,6 +40,9 @@ public struct PeerCapabilities: OptionSet, Equatable, Hashable, Sendable {
     /// this bit; keep it decodable so the wire assignment is never reused.
     public static let nonDestructiveNoiseReplacement =
         PeerCapabilities(rawValue: 1 << 10)
+    /// Accepts v2 challenge-bound, device-attested Cashu ecash payments (Noise payload 0x30) and
+    /// acknowledges them with a `delivered` receipt.
+    public static let cashuOfflinePay = PeerCapabilities(rawValue: 1 << 21)
 
     /// Minimal little-endian byte encoding; always at least one byte so an
     /// empty set is distinguishable from an absent TLV.

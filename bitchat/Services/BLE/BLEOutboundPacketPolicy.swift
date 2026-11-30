@@ -2,7 +2,9 @@ import BitFoundation
 import Foundation
 
 enum BLEOutboundPacketPolicy {
-    private static let fragmentFrameOverhead = 13 + 8 + 8 + 13
+    // v1 header is 14 bytes (version, type, ttl, timestamp 8, flags, length 2);
+    // 13 here produced 513-byte fragments on 512-byte links, which Android truncates.
+    private static let fragmentFrameOverhead = 14 + 8 + 8 + 13
 
     static func messageID(for packet: BitchatPacket) -> String {
         BLEIngressLinkRegistry.messageID(for: packet)
